@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cuaderno de seguimiento — Asprona Plena Inclusión · Servicio de Capacitación</title>
+  <!-- Tailwind desde CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light" />
+  <style>
+    /* Emular libreta física: papel con líneas suaves */
+    .paper {
+      background:
+        linear-gradient(#fff, #fff),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(15, 23, 42, 0.06) 0px,
+          rgba(15, 23, 42, 0.06) 1px,
+          transparent 1px,
+          transparent 32px
+        );
+      background-size: 100% 100%, 100% 32px;
+      background-position: 0 0, 0 8px;
+    }
+    .ring-binding {
+      background:
+        radial-gradient(circle at 50% 50%, #cbd5e1 0 10px, transparent 10px) left/36px 36px repeat-y;
+    }
+    .notebook {
+      box-shadow:
+        0 2px 6px rgba(0,0,0,0.06),
+        0 12px 40px rgba(0,0,0,0.08);
+      border: 1px solid rgba(2,6,23,0.08);
+    }
+    /* Editor a pantalla completa */
+    .fullscreen-editor {
+      backdrop-filter: blur(6px);
+    }
+
+    /* Accesibilidad: foco visible */
+    :focus-visible {
+      outline: 3px solid #22c55e;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* Tipografía accesible por defecto */
+    html {
+      font-size: 18px;
+    }
+
+    /* Ocultar scroll interior del editor cuando no es necesario */
+    .scroll-smooth {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased scroll-smooth">
+  <!-- Encabezado institucional -->
+  <header class="w-full bg-white/90 sticky top-0 z-30 shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <!-- Logo Asprona Plena Inclusión (SVG placeholder accesible) -->
+        <div class="flex items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 64 64" class="w-10 h-10">
+            <defs>
+              <linearGradient id="aspGreen" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#16a34a"/>
+                <stop offset="100%" stop-color="#22c55e"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="url(#aspGreen)"/>
+            <path d="M20 36c8-12 16-12 24 0c-8 8-16 8-24 0z" fill="#fff" opacity=".9"/>
+          </svg>
+          <div class="leading-tight">
+            <p class="text-sm font-semibold tracking-tight">Asprona Plena Inclusión</p>
+            <p class="text-xs text-slate-600">Castilla-La Mancha</p>
+          </div>
+        </div>
+        <!-- Logo Servicio de Capacitación (SVG placeholder accesible) -->
+        <div class="flex items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 64 64" class="w-10 h-10">
+            <defs>
+              <linearGradient id="capBlue" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#capBlue)"/>
+            <path d="M16 40h32M16 24h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="leading-tight">
+            <p class="text-sm font-semibold tracking-tight">Servicio de Capacitación</p>
+            <p class="text-xs text-slate-600">Seguimiento y apoyos</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones globales -->
+      <div class="flex items-center gap-2">
+        <button id="btnAddPerson" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 active:scale-[0.99] transition shadow-sm">
+          <span aria-hidden="true">＋</span>
+          <span>Crear persona</span>
+        </button>
+        <button id="btnNewEntry" class="inline-flex items-center gap-2 px-4 py-2 bg-sky-600 text-white rounded-md hover:bg-sky-700 active:scale-[0.99] transition shadow-sm">
+          <span aria-hidden="true">📝</span>
+          <span>Nueva entrada</span>
+        </button>
+        <button id="btnPrint" class="hidden md:inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900 transition shadow-sm">
+          <span aria-hidden="true">🖨️</span>
+          <span>Imprimir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cuaderno -->
+  <main class="max-w-7xl mx-auto px-4 md:px-6 py-6">
+    <div class="notebook bg-white rounded-xl overflow-hidden grid md:grid-cols-[64px_1fr]">
+      <!-- Aros de la libreta -->
+      <div class="ring-binding hidden md:block"></div>
+
+      <!-- Papel de la libreta -->
+      <section class="paper p-4 md:p-6 grid lg:grid-cols-[320px_1fr] gap-4">
+        <!-- Barra lateral: personas y entradas del perfil -->
+        <aside class="bg-white/70 border border-slate-200 rounded-lg p-3 md:p-4 flex flex-col gap-4">
+          <div>
+            <h2 class="text-base font-semibold">Personas</h2>
+            <p class="text-sm text-slate-600">Selecciona un perfil para ver sus entradas.</p>
+          </div>
+
+          <div class="space-y-2" id="personList" role="list" aria-label="Listado de personas">
+            <!-- Personas aquí -->
+          </div>
+
+          <hr class="border-slate-200 my-2" />
+
+          <div>
+            <h3 class="text-sm font-semibold">Entradas del perfil</h3>
+            <div id="personEntryList" class="mt-2 space-y-2" role="list" aria-label="Entradas de la persona">
+              <!-- Entradas del perfil aquí -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- Contenido principal: todas las entradas -->
+        <section class="bg-white/70 border border-slate-200 rounded-lg p-3 md:p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-semibold">Cuaderno de seguimiento</h2>
+              <p id="currentContext" class="text-sm text-slate-600">Todas las entradas</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="sr-only" for="search">Buscar</label>
+              <input id="search" type="search" placeholder="Buscar por motivo o nombre…" class="px-3 py-2 border border-slate-300 rounded-md w-52 focus:border-emerald-500" />
+              <select id="monthFilter" class="px-3 py-2 border border-slate-300 rounded-md">
+                <option value="all">Mes: todos</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Placeholder cuando no hay entradas -->
+          <div id="placeholder" class="mt-6 rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-6 text-center">
+            <div class="mx-auto w-12 h-12 rounded-full bg-emerald-200 grid place-items-center text-emerald-800 text-2xl">✎</div>
+            <h3 class="mt-3 text-lg font-semibold">Empieza tu seguimiento</h3>
+            <p class="text-slate-700 max-w-xl mx-auto">
+              Crea una persona y escribe tu primera entrada a pantalla completa. Diseño claro, limpio y accesible.
+            </p>
+            <div class="mt-4 flex justify-center gap-3">
+              <button class="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700" onclick="ui.addPerson()">Crear persona</button>
+              <button class="px-4 py-2 bg-sky-600 text-white rounded-md hover:bg-sky-700" onclick="ui.openEditor()">Nueva entrada</button>
+            </div>
+          </div>
+
+          <!-- Lista de todas las entradas -->
+          <div id="entryList" class="mt-4 grid gap-3">
+            <!-- Tarjetas de entradas -->
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- Pie -->
+  <footer class="mt-8 pb-10">
+    <div class="max-w-7xl mx-auto px-4 md:px-6">
+      <div class="bg-white border border-slate-200 rounded-lg p-4 flex items-center justify-between">
+        <p class="text-sm font-medium">“recuerda imprimir tus seguimiento mes a mes”</p>
+        <div class="flex items-center gap-2">
+          <button class="px-4 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900" onclick="window.print()">Imprimir ahora</button>
+          <span class="text-xs text-slate-600">Formato adaptado a cualquier dispositivo y navegador.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Editor a pantalla completa (WordPress-like, limpio y sencillo) -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 fullscreen-editor bg-black/40">
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-3xl bg-white rounded-xl shadow-xl">
+        <!-- Barra de herramientas del editor -->
+        <div class="flex items-center justify-between p-3 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-600 text-sm">Nueva entrada</span>
+            <select id="editorPerson" class="px-3 py-2 border border-slate-300 rounded-md"></select>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="editorDate" type="date" class="px-3 py-2 border border-slate-300 rounded-md" />
+            <input id="editorTime" type="time" class="px-3 py-2 border border-slate-300 rounded-md" />
+            <button id="btnSaveEntry" class="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700">Guardar</button>
+            <button id="btnCloseEditor" class="px-4 py-2 bg-slate-200 text-slate-900 rounded-md hover:bg-slate-300">Cerrar</button>
+          </div>
+        </div>
+        <!-- Área de edición -->
+        <div class="p-4">
+          <label for="editorReason" class="block text-sm font-medium mb-2">Motivo del apoyo</label>
+          <textarea id="editorReason" rows="12" placeholder="Escribe aquí el motivo del apoyo, el contexto, tareas propuestas y observaciones…"
+            class="w-full resize-y px-4 py-3 border border-slate-300 rounded-lg focus:border-emerald-500 leading-relaxed placeholder:text-slate-400"></textarea>
+          <p class="text-xs text-slate-500 mt-2">Consejo: usa frases cortas y claras, y separa ideas con puntos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diálogo simple para crear persona -->
+  <div id="personModal" class="hidden fixed inset-0 z-50 bg-black/40">
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-xl shadow-xl p-4">
+        <h3 class="text-base font-semibold">Crear persona</h3>
+        <p class="text-sm text-slate-600">Introduce el nombre y, si quieres, una nota breve.</p>
+        <div class="mt-3 space-y-3">
+          <label class="block text-sm font-medium" for="personName">Nombre</label>
+          <input id="personName" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-md" placeholder="Nombre y apellidos" />
+          <label class="block text-sm font-medium" for="personNote">Nota breve</label>
+          <input id="personNote" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-md" placeholder="Observación (opcional)" />
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button id="btnCancelPerson" class="px-4 py-2 bg-slate-200 text-slate-900 rounded-md hover:bg-slate-300">Cancelar</button>
+          <button id="btnCreatePerson" class="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700">Crear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plantillas -->
+  <template id="personItemTpl">
+    <button class="w-full flex items-center justify-between px-3 py-2 border border-slate-200 rounded-md bg-white hover:bg-slate-50">
+      <span class="truncate font-medium"></span>
+      <span class="text-xs text-slate-500"></span>
+    </button>
+  </template>
+
+  <template id="entryCardTpl">
+    <article class="border border-slate-200 rounded-lg bg-white p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <h4 class="font-semibold truncate"></h4>
+        <div class="text-xs text-slate-500"></div>
+      </div>
+      <p class="text-sm leading-relaxed whitespace-pre-wrap"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button class="px-3 py-1 text-xs bg-slate-200 rounded hover:bg-slate-300">Editar</button>
+        <button class="px-3 py-1 text-xs bg-rose-600 text-white rounded hover:bg-rose-700">Eliminar</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // Utilidades
+    const storeKey = 'asprona.seguimiento.v1';
+    const fmtDate = (d) => new Date(d);
+    const pad = (n) => String(n).padStart(2, '0');
+    const todayISO = () => {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = pad(d.getMonth() + 1);
+      const dd = pad(d.getDate());
+      return `${yyyy}-${mm}-${dd}`;
+    };
+    const nowHM = () => {
+      const d = new Date();
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    const makeId = () => Math.random().toString(36).slice(2, 10);
+
+    const data = {
+      persons: [],
+      entries: []
+    };
+
+    const db = {
+      load() {
+        try {
+          const raw = localStorage.getItem(storeKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              data.persons = parsed.persons || [];
+              data.entries = parsed.entries || [];
+            }
+          }
+        } catch (e) {
+          console.warn('No se pudo cargar localStorage');
+        }
+      },
+      save() {
+        localStorage.setItem(storeKey, JSON.stringify(data));
+      }
+    };
+
+    const state = {
+      currentPersonId: null,
+      searchTerm: '',
+      monthFilter: 'all'
+    };
+
+    // Interfaz
+    const ui = {
+      els: {},
+      init() {
+        this.els.personList = document.getElementById('personList');
+        this.els.personEntryList = document.getElementById('personEntryList');
+        this.els.entryList = document.getElementById('entryList');
+        this.els.placeholder = document.getElementById('placeholder');
+        this.els.currentContext = document.getElementById('currentContext');
+        this.els.monthFilter = document.getElementById('monthFilter');
+        this.els.search = document.getElementById('search');
+        this.els.btnAddPerson = document.getElementById('btnAddPerson');
+        this.els.btnNewEntry = document.getElementById('btnNewEntry');
+        this.els.btnPrint = document.getElementById('btnPrint');
+        this.els.editorModal = document.getElementById('editorModal');
+        this.els.editorPerson = document.getElementById('editorPerson');
+        this.els.editorDate = document.getElementById('editorDate');
+        this.els.editorTime = document.getElementById('editorTime');
+        this.els.editorReason = document.getElementById('editorReason');
+        this.els.btnSaveEntry = document.getElementById('btnSaveEntry');
+        this.els.btnCloseEditor = document.getElementById('btnCloseEditor');
+        this.els.personModal = document.getElementById('personModal');
+        this.els.personName = document.getElementById('personName');
+        this.els.personNote = document.getElementById('personNote');
+        this.els.btnCancelPerson = document.getElementById('btnCancelPerson');
+        this.els.btnCreatePerson = document.getElementById('btnCreatePerson');
+
+        // Eventos
+        this.els.btnAddPerson.addEventListener('click', () => this.openPersonModal());
+        this.els.btnNewEntry.addEventListener('click', () => this.openEditor());
+        this.els.btnPrint.addEventListener('click', () => window.print());
+
+        this.els.btnCloseEditor.addEventListener('click', () => this.closeEditor());
+        this.els.btnSaveEntry.addEventListener('click', () => this.saveEntry());
+
+        this.els.btnCancelPerson.addEventListener('click', () => this.closePersonModal());
+        this.els.btnCreatePerson.addEventListener('click', () => this.addPerson());
+
+        this.els.search.addEventListener('input', (e) => {
+          state.searchTerm = e.target.value.trim().toLowerCase();
+          this.renderEntries();
+        });
+
+        this.els.monthFilter.addEventListener('change', (e) => {
+          state.monthFilter = e.target.value;
+          this.renderEntries();
+        });
+
+        // Cargar meses en filtro
+        this.populateMonthFilter();
+
+        // Botones teclado accesibles para cerrar modales
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.closeEditor();
+            this.closePersonModal();
+          }
+        });
+
+        // Primer render
+        this.syncEditorPersons();
+        this.renderPersons();
+        this.renderEntries();
+      },
+
+      populateMonthFilter() {
+        const months = new Set(
+          data.entries.map(e => {
+            const d = fmtDate(e.date);
+            return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+          })
+        );
+        // limpiar excepto "all"
+        this.els.monthFilter.innerHTML = '';
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = 'Mes: todos';
+        this.els.monthFilter.appendChild(optAll);
+        [...months].sort().forEach(m => {
+          const [y, mo] = m.split('-');
+          const name = new Date(`${y}-${mo}-01`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+          this.els.monthFilter.appendChild(opt);
+        });
+      },
+
+      openPersonModal() {
+        this.els.personName.value = '';
+        this.els.personNote.value = '';
+        this.els.personModal.classList.remove('hidden');
+        setTimeout(() => this.els.personName.focus(), 50);
+      },
+      closePersonModal() {
+        this.els.personModal.classList.add('hidden');
+      },
+      addPerson() {
+        const name = this.els.personName.value.trim();
+        const note = this.els.personNote.value.trim();
+        if (!name) {
+          alert('Escribe un nombre.');
+          return;
+        }
+        const p = { id: makeId(), name, note };
+        data.persons.push(p);
+        db.save();
+        this.closePersonModal();
+        this.syncEditorPersons();
+        this.renderPersons();
+        state.currentPersonId = p.id;
+        this.updateContext();
+        this.renderEntries();
+      },
+
+      syncEditorPersons() {
+        this.els.editorPerson.innerHTML = '';
+        if (data.persons.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Sin personas';
+          this.els.editorPerson.appendChild(opt);
+        } else {
+          data.persons.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            this.els.editorPerson.appendChild(opt);
+          });
+        }
+      },
+
+      openEditor(entryToEdit = null) {
+        if (data.persons.length === 0) {
+          alert('Primero crea una persona.');
+          return;
+        }
+        this.els.editorModal.classList.remove('hidden');
+        // Valores por defecto
+        this.els.editorDate.value = todayISO();
+        this.els.editorTime.value = nowHM();
+        this.els.editorReason.value = '';
+        // Selección de persona: si hay contexto, úsalo
+        this.els.editorPerson.value = state.currentPersonId || data.persons[0].id;
+
+        // Modo edición
+        if (entryToEdit) {
+          this.els.editorDate.value = entryToEdit.date;
+          this.els.editorTime.value = entryToEdit.time || '09:00';
+          this.els.editorReason.value = entryToEdit.reason || '';
+          this.els.editorPerson.value = entryToEdit.personId;
+          this.els.btnSaveEntry.dataset.editId = entryToEdit.id;
+        } else {
+          delete this.els.btnSaveEntry.dataset.editId;
+        }
+      },
+      closeEditor() {
+        this.els.editorModal.classList.add('hidden');
+        delete this.els.btnSaveEntry.dataset.editId;
+      },
+
+      saveEntry() {
+        const personId = this.els.editorPerson.value;
+        const date = this.els.editorDate.value;
+        const time = this.els.editorTime.value;
+        const reason = this.els.editorReason.value.trim();
+
+        if (!personId) return alert('Selecciona una persona.');
+        if (!date) return alert('Selecciona la fecha.');
+        if (!reason) return alert('Escribe el motivo del apoyo.');
+
+        const editingId = this.els.btnSaveEntry.dataset.editId;
+
+        if (editingId) {
+          // Editar
+          const idx = data.entries.findIndex(e => e.id === editingId);
+          if (idx !== -1) {
+            data.entries[idx] = { ...data.entries[idx], personId, date, time, reason, updatedAt: new Date().toISOString() };
+          }
+        } else {
+          // Crear
+          const entry = {
+            id: makeId(),
+            personId,
+            date,
+            time,
+            reason,
+            createdAt: new Date().toISOString()
+          };
+          data.entries.unshift(entry);
+        }
+
+        db.save();
+        this.populateMonthFilter();
+        this.renderEntries();
+        this.renderPersonEntries();
+        this.closeEditor();
+      },
+
+      renderPersons() {
+        this.els.personList.innerHTML = '';
+        if (data.persons.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-sm text-slate-600';
+          empty.textContent = 'No hay personas creadas.';
+          this.els.personList.appendChild(empty);
+          return;
+        }
+
+        const tpl = document.getElementById('personItemTpl');
+        data.persons.forEach(p => {
+          const node = tpl.content.cloneNode(true);
+          const btn = node.querySelector('button');
+          const nameEl = btn.querySelector('span:first-child');
+          const noteEl = btn.querySelector('span:last-child');
+
+          nameEl.textContent = p.name;
+          noteEl.textContent = p.note || '';
+
+          btn.addEventListener('click', () => {
+            state.currentPersonId = p.id;
+            this.updateContext();
+            this.renderPersonEntries();
+            this.renderEntries();
+          });
+
+          this.els.personList.appendChild(node);
+        });
+
+        // Render entradas del perfil actual
+        this.renderPersonEntries();
+      },
+
+      renderPersonEntries() {
+        this.els.personEntryList.innerHTML = '';
+        const pid = state.currentPersonId;
+        if (!pid) {
+          const info = document.createElement('p');
+          info.className = 'text-sm text-slate-600';
+          info.textContent = 'Selecciona una persona para ver sus entradas.';
+          this.els.personEntryList.appendChild(info);
+          return;
+        }
+        const entries = data.entries.filter(e => e.personId === pid);
+        if (entries.length === 0) {
+          const info = document.createElement('p');
+          info.className = 'text-sm text-slate-600';
+          info.textContent = 'Este perfil aún no tiene entradas.';
+          this.els.personEntryList.appendChild(info);
+          return;
+        }
+        entries.forEach(e => {
+          const item = document.createElement('button');
+          item.className = 'w-full text-left px-3 py-2 border border-slate-200 rounded-md bg-white hover:bg-slate-50';
+          const d = fmtDate(e.date);
+          const person = data.persons.find(p => p.id === e.personId);
+          item.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">${d.toLocaleDateString('es-ES')} · ${e.time || '—'}</span>
+              <span class="text-xs text-slate-500 truncate">${(e.reason || '').slice(0, 40)}${e.reason.length > 40 ? '…' : ''}</span>
+            </div>
+          `;
+          item.addEventListener('click', () => {
+            // Abrir para editar
+            ui.openEditor(e);
+          });
+          this.els.personEntryList.appendChild(item);
+        });
+      },
+
+      updateContext() {
+        if (!state.currentPersonId) {
+          this.els.currentContext.textContent = 'Todas las entradas';
+          return;
+        }
+        const p = data.persons.find(pp => pp.id === state.currentPersonId);
+        this.els.currentContext.textContent = p ? `Perfil: ${p.name}` : 'Todas las entradas';
+      },
+
+      entryMatchesFilters(e) {
+        // Filtro por contexto persona
+        if (state.currentPersonId && e.personId !== state.currentPersonId) return false;
+        // Filtro búsqueda
+        const person = data.persons.find(p => p.id === e.personId);
+        const haystack = `${(e.reason || '').toLowerCase()} ${person ? person.name.toLowerCase() : ''}`;
+        if (state.searchTerm && !haystack.includes(state.searchTerm)) return false;
+        // Filtro mes
+        if (state.monthFilter !== 'all') {
+          const d = fmtDate(e.date);
+          const key = `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+          if (key !== state.monthFilter) return false;
+        }
+        return true;
+      },
+
+      renderEntries() {
+        const entries = data.entries.filter(e => this.entryMatchesFilters(e));
+        this.els.entryList.innerHTML = '';
+
+        // Placeholder visible si no hay entradas totales en el sistema
+        if (data.entries.length === 0) {
+          this.els.placeholder.classList.remove('hidden');
+        } else {
+          this.els.placeholder.classList.add('hidden');
+        }
+
+        if (entries.length === 0 && data.entries.length > 0) {
+          const info = document.createElement('div');
+          info.className = 'text-sm text-slate-600';
+          info.textContent = 'No hay entradas que coincidan con los filtros.';
+          this.els.entryList.appendChild(info);
+          return;
+        }
+
+        const tpl = document.getElementById('entryCardTpl');
+
+        entries.forEach(e => {
+          const node = tpl.content.cloneNode(true);
+          const person = data.persons.find(p => p.id === e.personId);
+          const title = node.querySelector('h4');
+          const meta = node.querySelector('div.text-xs');
+          const body = node.querySelector('p');
+          const btns = node.querySelectorAll('button');
+
+          const d = fmtDate(e.date);
+          title.textContent = `${person ? person.name : '—'} · ${d.toLocaleDateString('es-ES')} ${e.time ? '· ' + e.time : ''}`;
+          meta.textContent = `Creada: ${new Date(e.createdAt).toLocaleString('es-ES')}${e.updatedAt ? ' · Editada: ' + new Date(e.updatedAt).toLocaleString('es-ES') : ''}`;
+          body.textContent = e.reason || '';
+
+          // Editar
+          btns[0].addEventListener('click', () => this.openEditor(e));
+          // Eliminar
+          btns[1].addEventListener('click', () => {
+            if (confirm('¿Eliminar esta entrada?')) {
+              const idx = data.entries.findIndex(x => x.id === e.id);
+              if (idx !== -1) {
+                data.entries.splice(idx, 1);
+                db.save();
+                this.populateMonthFilter();
+                this.renderEntries();
+                this.renderPersonEntries();
+              }
+            }
+          });
+
+          this.els.entryList.appendChild(node);
+        });
+      }
+    };
+
+    // Inicio
+    db.load();
+    ui.init();
+  </script>
+</body>
+</html>
